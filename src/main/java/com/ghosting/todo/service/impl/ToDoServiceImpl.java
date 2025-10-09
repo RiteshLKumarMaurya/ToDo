@@ -36,6 +36,10 @@ public class ToDoServiceImpl implements ToDoService {
         //map the request to the entity
         ToDo toDo =toDoMapper.mapCreateRequestToEntity(request);
 
+        //set the important stf
+        toDo.setCreatedAt(Instant.now());
+        toDo.setUpdatedAt(Instant.now());
+
         //just save this
         toDoRepository.save(toDo);
 
@@ -87,30 +91,24 @@ public class ToDoServiceImpl implements ToDoService {
         //return the success with flag and the message
         return new ToDoUpdateResponse(false,200, Instant.now()," todo updated successfully!");
     }
-
-    @Override
     public ToDoDeleteResponse deleteExistingToDo(Long id, ToDoDeleteRequest request) {
+        try {
+            // Find the todo first
+            ToDo toDo = toDoRepository.findById(id).orElse(null);
 
+            // Check if todo exists
+            if (toDo == null) {
+                return new ToDoDeleteResponse(true, 404, Instant.now(), "Todo with id " + id + " not found");
+            }
 
-        //is exists or not
-        if(!toDoRepository.existsById(id)){
-            return new ToDoDeleteResponse(true,400, Instant.now()," todo deletion failed, id does not exists!");
+            // If todo exists, set deletion reason and delete
+            toDo.setDeletionReason(request.getDeletionReason());
+            toDoRepository.delete(toDo);
+
+            return new ToDoDeleteResponse(false, 200, Instant.now(), "Todo deleted successfully");
+
+        } catch (Exception e) {
+            return new ToDoDeleteResponse(true, 500, Instant.now(), "Error deleting todo: " + e.getMessage());
         }
-
-
-        //if yes then delete
-        toDoRepository.delete(toDoRepository.findById(id).orElse(null));
-
-        //set the reason to deletion
-        ToDo toDo=toDoRepository.findById(id).orElse(null);
-
-        //now do the setting
-        toDo.setDeletionReason(request.getDeletionReason());
-
-        //now save
-        toDoRepository.save(toDo);
-
-        return new ToDoDeleteResponse(false,20, Instant.now()," todo deleted successfully!");
-
     }
 }

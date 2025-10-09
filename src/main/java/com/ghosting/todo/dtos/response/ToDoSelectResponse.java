@@ -10,6 +10,8 @@ import java.time.Instant;
 @AllArgsConstructor
 @RequiredArgsConstructor
 public class ToDoSelectResponse {
+
+
     private boolean error;
     private int statusCode;
     private Instant occurTime;
